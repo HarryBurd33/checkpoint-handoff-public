@@ -48,7 +48,7 @@
     "tests/test_monitor.py": "366dfb7c91271d3b551eced631a572d434049fa1d3ddfef127fbe595c01b0932",
     "tests/test_profiles_local.py": "1b21c7e450f3c99e59f965c26baf98928ae5989ffd6164671b6ea32ec8c568ce",
     "tests/test_router_policy.py": "3043fd6a218351bc1b659431913d7d403c0927bfbb8e58eff6801a38aad23517",
-    "tests/test_router_runtime.py": "95248f6eb736cf2bb1e5923e5c4ebbcd644cf785fc637eb1409b9db61852d925",
+    "tests/test_router_runtime.py": "2f8e0aa4da963e948cad9b28c42e5ee8271bc25a98b1cf806a6dbdfc7119a00a",
     "tests/test_runtime.py": "86b36edb636f89e5886d4cf8e9bb3401a8f8c5d30741d84f7d2d7eae3e0bed21"
   },
   "version": 1
