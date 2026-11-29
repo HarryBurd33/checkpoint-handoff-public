@@ -294,6 +294,27 @@ class BundleTests(unittest.TestCase):
 class PublicExportTests(unittest.TestCase):
     def module(self):
         spec=importlib.util.spec_from_file_location('public_release',ROOT/'release.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+    def test_generated_manifest_cannot_be_supplied_by_allowlist(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            allowlist=root/'allowlist.json'
+            allowlist.write_text(json.dumps({'version':1,'files':{'PUBLIC-MANIFEST.json':'LICENSE','LICENSE':'LICENSE'}}))
+            output=root/'out.zip'
+            with self.assertRaisesRegex(ValueError,'manifest is generated'):
+                m.export(ROOT,output,allowlist)
+            self.assertFalse(output.exists())
+
+    def test_failed_verification_leaves_no_output(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            output=root/'out.zip'
+            with mock.patch.object(m,'verify',side_effect=ValueError('synthetic verification failure')):
+                with self.assertRaisesRegex(ValueError,'synthetic verification failure'):
+                    m.export(ROOT,output)
+            self.assertEqual(list(root.iterdir()),[])
     def test_public_export_reproducible_and_exact(self):
         m=self.module()
         with tempfile.TemporaryDirectory() as d:
