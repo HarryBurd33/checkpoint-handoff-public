@@ -1,5 +1,6 @@
 {
   "files": {
+    ".gitattributes": ".gitattributes",
     ".gitignore": ".gitignore",
     "LICENSE": "LICENSE",
     "README.md": "docs/public-readme.md",

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -6,6 +7,20 @@ import tempfile
 import unittest
 INSTALL=Path(__file__).resolve().parents[1]/'install.py'
 class InstallationTests(unittest.TestCase):
+    def test_tilde_skill_directory_uses_home_without_shell_expansion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            home = root / 'fixture home'
+            home.mkdir()
+            env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+            command = [sys.executable, str(INSTALL), '--skills-dir', '~/.agents/skills']
+            subprocess.run(command + ['--repair'], cwd=root, env=env, check=True, capture_output=True)
+            result = subprocess.run(command + ['--status'], cwd=root, env=env, check=True,
+                                    capture_output=True, text=True)
+            self.assertTrue(json.loads(result.stdout)['up_to_date'])
+            self.assertTrue((home / '.agents/skills/task-checkpoint/SKILL.md').is_file())
+            self.assertFalse((root / '~').exists())
+
     def test_install_preserves_existing_hooks_and_uninstall_restores(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);skills=root/'skills';project=root/'project';hooks=project/'.codex/hooks.json'
