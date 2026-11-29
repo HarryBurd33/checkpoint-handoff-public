@@ -1,6 +1,7 @@
 {
   "files": {
     ".gitattributes": ".gitattributes",
+    ".github/workflows/verify.yml": ".github/workflows/verify.yml",
     ".gitignore": ".gitignore",
     "LICENSE": "LICENSE",
     "README.md": "docs/public-readme.md",
