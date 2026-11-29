@@ -20,6 +20,8 @@ if (-not (Test-Path -LiteralPath $destination)) {
 }
 $actual = & git -C $destination rev-parse --show-toplevel
 if ($LASTEXITCODE -ne 0) { throw 'Destination is not a Git checkout' }
+$prefix = & git -C $destination rev-parse --show-prefix
+if ($LASTEXITCODE -ne 0 -or $prefix) { throw 'Project path must be the checkout root; preserve and review it.' }
 $actual = (Resolve-Path -LiteralPath $actual).Path
 $remote = & git -C $actual remote get-url origin
 if ($LASTEXITCODE -ne 0 -or ($remote -ne "https://github.com/$Repository.git" -and $remote -ne "git@github.com:$Repository.git")) { throw 'Existing checkout remote differs; preserve and review it.' }

@@ -230,13 +230,19 @@ class RouterRuntimeTests(unittest.TestCase):
         import os
         import time
         log = self.root / '.checkpoint/large-input.log'
-        begin = time.monotonic()
-        result = router._run([sys.executable, '-c', 'import time; time.sleep(.4)'],
-            self.root, dict(os.environ), 'x' * 200000, log, .1, lambda pid: None)
+        real_popen = subprocess.Popen
+
+        def start_fixture(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            self.addCleanup(child.wait, timeout=5)
+            return child
+
+        with mock.patch.object(router.subprocess, 'Popen', side_effect=start_fixture):
+            begin = time.monotonic()
+            result = router._run([sys.executable, '-c', 'import time; time.sleep(.4)'],
+                self.root, dict(os.environ), 'x' * 200000, log, .1, lambda pid: None)
         self.assertEqual(result['status'], 'uncertain')
         self.assertLess(time.monotonic() - begin, 1)
-        # The short fixture child has no side effects; wait for its known end.
-        time.sleep(.5)
 
     def test_routing_contract_roundtrip_and_malformed_save(self):
         self.assertIn('routing', cp.latest(self.root / '.checkpoint')[0]['task'])
