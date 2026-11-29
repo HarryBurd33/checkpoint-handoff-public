@@ -185,12 +185,16 @@ class RouterRuntimeTests(unittest.TestCase):
             router.schedule(self.root, self.source, self.config_path, at, 'verified_reset', self.signals)
 
     def test_worker_cannot_claim_paid_api_as_plan(self):
-        self.config['workers'][0].update(interface='codex_exec', billing='plan', provider='openai')
+        self.config['workers'][0].update(interface='codex_exec', billing='plan', provider='openai',
+                                         executable=sys.executable)
         self.config['allowed_providers'].append('openai'); self.task['routing']['allowed_providers'].append('openai')
         self.prepare()
-        with mock.patch('codex_probe.probe', return_value={'account': {'account': {'type': 'apiKey'}}}):
-            with self.assertRaisesRegex(cp.Fault, 'ChatGPT login'):
-                self.dispatch(override='small')
+        with mock.patch('codex_probe.probe', return_value={'account': {'account': {'type': 'apiKey'}}}) as probe:
+            with mock.patch.object(router, '_run', side_effect=AssertionError('worker must not launch')) as run:
+                with self.assertRaisesRegex(cp.Fault, 'ChatGPT login'):
+                    self.dispatch(override='small')
+        probe.assert_called_once_with(sys.executable)
+        run.assert_not_called()
 
     def test_generic_command_never_bypasses_verified_adapter(self):
         self.config['workers'][0].update(interface='command', argv=[sys.executable, '-c', "raise AssertionError('must not run')"])

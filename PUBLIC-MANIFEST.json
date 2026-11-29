@@ -1,6 +1,7 @@
 {
   "files": {
     ".gitattributes": "ac86e6aad441b93d78186b0569123ef2f25b1242708e8fc25e0f08f114f414a1",
+    ".github/workflows/verify.yml": "25d5c058d3632cb844a86706d00ab19c78270caee5f79aff4ade8b9565e69b1b",
     ".gitignore": "b31c20711f745f8ba42d34cd2abd97099106a6f27c876169534889853cab8a13",
     "LICENSE": "747b45fb70bbc46628a8a6b642f3c1283899f54b16f83398b527d96492d364ae",
     "README.md": "24ad4e943e255cc47eedee9f0b39dfdfa8202bc1c9ac412d10991981b3369405",
@@ -9,7 +10,7 @@
     "examples/check_json_result.py": "64a626cd17ffd54576b1356b04e4149c9465067cceb5aa65a9827fd350472550",
     "examples/router_demo.py": "75efb64301f494af47dd4c4b1fb2eeee051686a753b0301cb03a8139997cebb8",
     "install.py": "1f00a6f3ee87cf8c039351d0dee63c964ba6ea15a02aa187cd562271e49f811b",
-    "public-export.json": "0bb444998268a1409566eb1a227beafa69884c42c9199839525d4c69b52dcb5a",
+    "public-export.json": "78f01022d2744450f7758c7f1c463d333f3dd3dbe2af5c617217954bbc7d6541",
     "release.py": "47b52a8b3c505edb1b6eb741bb776f2c632f422d3f4dec678214afe74643602c",
     "setup.py": "e9e8c46f75ecec34e97413b04b51e15d6cabb77630ac13bef6f5bd5518ec318e",
     "skills/task-checkpoint/SKILL.md": "792b65d1fb7f047af30d9690924ab14f98fc8bef568a1ad80e22ce7045a0c902",
@@ -47,7 +48,7 @@
     "tests/test_monitor.py": "366dfb7c91271d3b551eced631a572d434049fa1d3ddfef127fbe595c01b0932",
     "tests/test_profiles_local.py": "1b21c7e450f3c99e59f965c26baf98928ae5989ffd6164671b6ea32ec8c568ce",
     "tests/test_router_policy.py": "3043fd6a218351bc1b659431913d7d403c0927bfbb8e58eff6801a38aad23517",
-    "tests/test_router_runtime.py": "95248f6eb736cf2bb1e5923e5c4ebbcd644cf785fc637eb1409b9db61852d925",
+    "tests/test_router_runtime.py": "2f8e0aa4da963e948cad9b28c42e5ee8271bc25a98b1cf806a6dbdfc7119a00a",
     "tests/test_runtime.py": "86b36edb636f89e5886d4cf8e9bb3401a8f8c5d30741d84f7d2d7eae3e0bed21"
   },
   "version": 1

@@ -1,0 +1,71 @@
+name: Verify Checkpoint and Handoff
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  GIT_AUTHOR_NAME: Checkpoint CI Fixture
+  GIT_AUTHOR_EMAIL: checkpoint-ci@example.invalid
+  GIT_COMMITTER_NAME: Checkpoint CI Fixture
+  GIT_COMMITTER_EMAIL: checkpoint-ci@example.invalid
+
+jobs:
+  offline:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Run offline tests
+        run: python -W error::ResourceWarning -m unittest discover -s tests -v
+      - name: Verify the public export and manifest
+        shell: bash
+        run: |
+          python release.py --output "$RUNNER_TEMP/checkpoint-public.zip"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import hashlib
+          import json
+          import zipfile
+
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "checkpoint-public.zip"
+          with zipfile.ZipFile(artifact) as archive:
+              manifest = archive.read("PUBLIC-MANIFEST.json")
+              files = json.loads(manifest)["files"]
+              assert archive.testzip() is None
+              assert set(archive.namelist()) == set(files) | {"PUBLIC-MANIFEST.json"}
+              for name, expected in files.items():
+                  assert hashlib.sha256(archive.read(name)).hexdigest() == expected, name
+              tracked = Path("PUBLIC-MANIFEST.json")
+              if tracked.is_file():
+                  assert manifest == tracked.read_bytes(), "Tracked public manifest differs from export"
+          PY
+
+  windows-bootstrap:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Test bootstrap path validation with inert fixtures
+        shell: pwsh
+        env:
+          PYTHONPATH: tests
+        run: |
+          Get-Command pwsh, git -ErrorAction Stop | Out-Null
+          python -m unittest -v test_install.InstallationTests.test_git_prefix_distinguishes_checkout_root_and_nested_paths test_install.InstallationTests.test_bootstrap_refuses_nested_project_before_setup
